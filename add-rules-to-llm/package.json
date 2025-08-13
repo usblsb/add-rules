@@ -1,0 +1,172 @@
+{
+	"name": "add-rules-to-llm",
+	"displayName": "Add Rules to LLM",
+	"icon": "images/icon-menu.png",
+	"publisher": "usblsb",
+	"version": "2.0.0",
+	"engines": {
+		"vscode": "^1.60.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"activationEvents": [
+		"onView:add-rules-reglasLLMView",
+		"workspaceContains:reglas_llm",
+		"onStartupFinished",
+		"onCommand:add-rules.addToLLM",
+		"onCommand:add-rules.generateWorkspaceLLMs",
+		"onCommand:add-rules.addLLM",
+		"onCommand:add-rules.removeLLM",
+		"onCommand:add-rules.addRule",
+		"onCommand:add-rules.removeRule",
+		"onCommand:add-rules.syncFromJSON",
+		"onCommand:add-rules.syncToJSON"
+	],
+	"main": "./out/extension.js",
+	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "add-rules-container",
+					"title": "Add Rules",
+					"icon": "images/icon-menu.png"
+				}
+			]
+		},
+		"views": {
+			"add-rules-container": [
+				{
+					"id": "add-rules-reglasLLMView",
+					"name": "reglas_llm"
+				}
+			]
+		},
+		"commands": [
+			{
+				"command": "add-rules.addToLLM",
+				"title": "Add Rules: Add to LLM"
+			},
+			{
+				"command": "add-rules.generateWorkspaceLLMs",
+				"title": "Add Rules: Generate workspace LLMs"
+			},
+			{
+				"command": "add-rules.addLLM",
+				"title": "Add Rules: Add new LLM"
+			},
+			{
+				"command": "add-rules.removeLLM",
+				"title": "Add Rules: Remove LLM"
+			},
+			{
+				"command": "add-rules.addRule",
+				"title": "Add Rules: Add new Rule"
+			},
+			{
+				"command": "add-rules.removeRule",
+				"title": "Add Rules: Remove Rule"
+			},
+			{
+				"command": "add-rules.syncFromJSON",
+				"title": "Add Rules: Reload .vscode/llms.json"
+			},
+			{
+				"command": "add-rules.syncToJSON",
+				"title": "Add Rules: Ensure .vscode/llms.json"
+			}
+		],
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "add-rules.addToLLM",
+					"when": "false"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "add-rules.addToLLM",
+					"when": "view == add-rules-reglasLLMView"
+				}
+			],
+			"explorer/context": [
+				{
+					"command": "add-rules.addToLLM",
+					"when": "resourceScheme == file"
+				}
+			],
+			"view/title": [
+				{
+					"command": "add-rules.addRule",
+					"when": "view == add-rules-reglasLLMView",
+					"group": "navigation@1"
+				},
+				{
+					"command": "add-rules.removeRule",
+					"when": "view == add-rules-reglasLLMView",
+					"group": "navigation@2"
+				},
+				{
+					"command": "add-rules.syncFromJSON",
+					"when": "view == add-rules-reglasLLMView",
+					"group": "navigation@3"
+				},
+				{
+					"command": "add-rules.syncToJSON",
+					"when": "view == add-rules-reglasLLMView",
+					"group": "navigation@4"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Add Rules to LLM",
+			"properties": {
+				"add-rules.tools.generateWorkspaceLLMs": {
+					"type": "boolean",
+					"default": true,
+					"description": "Generar .vscode/llms.json para este proyecto.",
+					"markdownDescription": "Pulsa [Generar llms.json del proyecto](command:add-rules.generateWorkspaceLLMs) para crear o actualizar .vscode/llms.json con rutas basadas en la carpeta del workspace."
+				},
+				"add-rules.llms": {
+					"type": "array",
+					"default": [],
+					"description": "Registro de LLMs/apps destino"
+				},
+				"add-rules.showConfirmation": {
+					"type": "boolean",
+					"default": true
+				},
+				"add-rules.allowMultipleSelection": {
+					"type": "boolean",
+					"default": true
+				},
+				"add-rules.dryRunDefault": {
+					"type": "boolean",
+					"default": false
+				}
+			}
+		}
+	},
+	"scripts": {
+		"vscode:prepublish": "npm run compile",
+		"compile": "tsc -p ./",
+		"watch": "tsc -watch -p ./",
+		"package": "vsce package",
+		"test": "echo 'No tests yet'"
+	},
+	"devDependencies": {
+		"@types/node": "^18.19.0",
+		"@types/vscode": "^1.60.0",
+		"typescript": "^5.6.2",
+		"vsce": "^2.15.0"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/usblsb/add-rules-to-llm"
+	},
+	"bugs": {
+		"url": "https://github.com/usblsb/add-rules-to-llm/issues"
+	},
+	"homepage": "https://github.com/usblsb/add-rules-to-llm#readme",
+	"dependencies": {}
+}

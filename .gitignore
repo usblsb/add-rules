@@ -1,0 +1,20 @@
+# Iconos de SO que no deben subirse
+*.ico
+*.icns
+
+# Ficheros de sistema (macOS / Windows)
+.DS_Store
+._*
+Icon?
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+.vscode
+
+# Dependencias y artefactos de build
+add-rules-to-llm/node_modules
+add-rules-to-llm/out
+release
+*.vsix

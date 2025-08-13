@@ -1,0 +1,63 @@
+{
+  "llms": [
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "kind": "vscode-clone",
+      "platforms": ["macos", "windows", "linux"],
+      "destinations": {
+        "macos": "~/Library/Application Support/Cursor/User",
+        "windows": "%APPDATA%/Cursor/User",
+        "linux": "~/.config/Cursor/User"
+      },
+      "install": { "method": "copy" }
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "kind": "vscode-clone",
+      "platforms": ["macos", "windows", "linux"],
+      "destinations": {
+        "macos": "~/Library/Application Support/Code/User",
+        "windows": "%APPDATA%/Code/User",
+        "linux": "~/.config/Code/User"
+      },
+      "install": { "method": "copy" }
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "kind": "desktop",
+      "platforms": ["macos", "linux"],
+      "destinations": {
+        "macos": "~/Library/Application Support/Zed",
+        "linux": "~/.config/Zed"
+      },
+      "install": { "method": "copy" }
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "kind": "vscode-clone",
+      "platforms": ["macos", "windows", "linux"],
+      "destinations": {
+        "macos": "~/Library/Application Support/Windsurf/User",
+        "windows": "%APPDATA%/Windsurf/User",
+        "linux": "~/.config/Windsurf/User"
+      },
+      "install": { "method": "copy" }
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "kind": "desktop",
+      "platforms": ["macos", "windows", "linux"],
+      "destinations": {
+        "macos": "~/cline",
+        "windows": "%USERPROFILE%/cline",
+        "linux": "~/cline"
+      },
+      "install": { "method": "merge" }
+    }
+  ]
+}

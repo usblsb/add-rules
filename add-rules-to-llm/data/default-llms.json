@@ -1,0 +1,76 @@
+{
+	"llms": [
+		{
+			"id": "vscode",
+			"name": "Visual Studio Code",
+			"kind": "vscode-clone",
+			"platforms": ["macos", "windows", "linux"],
+			"destinations": {
+				"macos": "~/",
+				"windows": "%USERPROFILE%/",
+				"linux": "~/"
+			},
+			"install": { "method": "copy" }
+		},
+		{
+			"id": "cursor",
+			"name": "Cursor",
+			"kind": "vscode-clone",
+			"platforms": ["macos", "windows", "linux"],
+			"destinations": {
+				"macos": "~/.cursor/rules/",
+				"windows": "%USERPROFILE%/.cursor/rules/",
+				"linux": "~/.cursor/rules/"
+			},
+			"install": { "method": "copy" }
+		},
+		{
+			"id": "roo",
+			"name": "Roo Code",
+			"kind": "vscode-clone",
+			"platforms": ["macos", "windows", "linux"],
+			"destinations": {
+				"macos": "~/.roo/",
+				"windows": "%USERPROFILE%/.roo/",
+				"linux": "~/.roo/"
+			},
+			"install": { "method": "copy" }
+		},
+		{
+			"id": "trae",
+			"name": "Trae",
+			"kind": "desktop",
+			"platforms": ["macos", "windows", "linux"],
+			"destinations": {
+				"macos": "~/.trae/rules",
+				"windows": "%USERPROFILE%/.trae/rules/",
+				"linux": "~/.trae/rules"
+			},
+			"install": { "method": "copy" }
+		},
+		{
+			"id": "kilocode",
+			"name": "KiloCode",
+			"kind": "desktop",
+			"platforms": ["macos", "windows", "linux"],
+			"destinations": {
+				"macos": "~/.kilocode/rules/",
+				"windows": "%USERPROFILE%/.kilocode/rules/",
+				"linux": "~/.kilocode/rules/"
+			},
+			"install": { "method": "copy" }
+		},
+		{
+			"id": "cline",
+			"name": "Cline",
+			"kind": "desktop",
+			"platforms": ["macos", "windows", "linux"],
+			"destinations": {
+				"macos": "~/",
+				"windows": "%USERPROFILE%/",
+				"linux": "~/"
+			},
+			"install": { "method": "merge" }
+		}
+	]
+}
