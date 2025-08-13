@@ -1,4 +1,4 @@
-![Icono](images/icon.png)
+![Icono](add-rules-to-llm/images/icon.png)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![Publisher](https://img.shields.io/badge/publisher-your--publisher-blue)](https://github.com/your-publisher)
@@ -27,7 +27,7 @@ Ubicación del instalador en este repo: `release/` (ahí encontrarás el `.vsix`
 
 ## 🧩 Menú de Comandos (numerado)
 
-![Add Rules Menu](media/add_rules_menu_help.png)
+![Add Rules Menu](add-rules-to-llm/media/add_rules_menu_help.png)
 
 1. Add Rules: Remove LLM
    - Elimina un destino registrado en `add-rules.llms` (Settings de usuario).
