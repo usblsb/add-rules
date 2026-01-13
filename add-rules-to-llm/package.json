@@ -3,7 +3,7 @@
 	"displayName": "Add Rules to LLM",
 	"icon": "images/icon-menu.png",
 	"publisher": "usblsb",
-	"version": "2.0.0",
+	"version": "3.1.0",
 	"engines": {
 		"vscode": "^1.60.0"
 	},
@@ -60,12 +60,24 @@
 				"title": "Add Rules: Remove LLM"
 			},
 			{
+				"command": "add-rules.addGlobalRule",
+				"title": "Add Rules: Nueva Regla Global"
+			},
+			{
 				"command": "add-rules.addRule",
-				"title": "Add Rules: Add new Rule"
+				"title": "Add Rules: Nueva Regla del Proyecto"
+			},
+			{
+				"command": "add-rules.editRule",
+				"title": "Add Rules: Editar Regla"
 			},
 			{
 				"command": "add-rules.removeRule",
-				"title": "Add Rules: Remove Rule"
+				"title": "Add Rules: Eliminar Regla"
+			},
+			{
+				"command": "add-rules.importRule",
+				"title": "Add Rules: Importar Regla"
 			},
 			{
 				"command": "add-rules.syncFromJSON",
@@ -76,6 +88,20 @@
 				"title": "Add Rules: Ensure .vscode/llms.json"
 			}
 		],
+		"submenus": [
+			{
+				"id": "add-rules.rulesSubmenu",
+				"label": "📁 Add Rules: Reglas"
+			},
+			{
+				"id": "add-rules.llmsSubmenu",
+				"label": "🤖 Add Rules: LLMs"
+			},
+			{
+				"id": "add-rules.syncSubmenu",
+				"label": "⚙️ Add Rules: Sincronización"
+			}
+		],
 		"menus": {
 			"commandPalette": [
 				{
@@ -83,38 +109,110 @@
 					"when": "false"
 				}
 			],
+			"add-rules.rulesSubmenu": [
+				{
+					"command": "add-rules.addGlobalRule",
+					"group": "1_create@1"
+				},
+				{
+					"command": "add-rules.addRule",
+					"group": "1_create@2"
+				},
+				{
+					"command": "add-rules.editRule",
+					"group": "2_manage@1"
+				},
+				{
+					"command": "add-rules.removeRule",
+					"group": "2_manage@2"
+				},
+				{
+					"command": "add-rules.importRule",
+					"group": "3_import@1"
+				}
+			],
+			"add-rules.llmsSubmenu": [
+				{
+					"command": "add-rules.addLLM",
+					"group": "1_manage@1"
+				},
+				{
+					"command": "add-rules.removeLLM",
+					"group": "1_manage@2"
+				},
+				{
+					"command": "add-rules.addToLLM",
+					"group": "2_apply@1"
+				}
+			],
+			"add-rules.syncSubmenu": [
+				{
+					"command": "add-rules.generateWorkspaceLLMs",
+					"group": "1_sync@1"
+				},
+				{
+					"command": "add-rules.syncFromJSON",
+					"group": "1_sync@2"
+				},
+				{
+					"command": "add-rules.syncToJSON",
+					"group": "1_sync@3"
+				}
+			],
 			"view/item/context": [
 				{
 					"command": "add-rules.addToLLM",
-					"when": "view == add-rules-reglasLLMView"
+					"when": "view == add-rules-reglasLLMView && viewItem == ruleItem",
+					"group": "inline"
+				},
+				{
+					"command": "add-rules.addToLLM",
+					"when": "view == add-rules-reglasLLMView && viewItem == ruleItem",
+					"group": "1_apply@1"
+				},
+				{
+					"command": "add-rules.editRule",
+					"when": "view == add-rules-reglasLLMView && viewItem == ruleItem",
+					"group": "2_manage@1"
+				},
+				{
+					"command": "add-rules.removeRule",
+					"when": "view == add-rules-reglasLLMView && viewItem == ruleItem",
+					"group": "2_manage@2"
 				}
 			],
 			"explorer/context": [
 				{
-					"command": "add-rules.addToLLM",
+					"submenu": "add-rules.rulesSubmenu",
+					"group": "z_add-rules@1",
+					"when": "resourceScheme == file"
+				},
+				{
+					"submenu": "add-rules.llmsSubmenu",
+					"group": "z_add-rules@2",
+					"when": "resourceScheme == file"
+				},
+				{
+					"submenu": "add-rules.syncSubmenu",
+					"group": "z_add-rules@3",
 					"when": "resourceScheme == file"
 				}
 			],
 			"view/title": [
 				{
-					"command": "add-rules.addRule",
+					"command": "add-rules.addGlobalRule",
 					"when": "view == add-rules-reglasLLMView",
 					"group": "navigation@1"
 				},
 				{
-					"command": "add-rules.removeRule",
+					"command": "add-rules.addRule",
 					"when": "view == add-rules-reglasLLMView",
 					"group": "navigation@2"
 				},
 				{
-					"command": "add-rules.syncFromJSON",
+					"command": "add-rules.importRule",
 					"when": "view == add-rules-reglasLLMView",
 					"group": "navigation@3"
-				},
-				{
-					"command": "add-rules.syncToJSON",
-					"when": "view == add-rules-reglasLLMView",
-					"group": "navigation@4"
 				}
 			]
 		},

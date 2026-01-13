@@ -9,7 +9,8 @@ import { elsInstall } from "../installers/install";
 import * as path from "path";
 
 export function elsRegisterAddToLLMCommand(
-	provider: vscode.TreeDataProvider<any> & ElsRulesProviderApi
+	provider: vscode.TreeDataProvider<any> & ElsRulesProviderApi,
+	globalStorageUri: vscode.Uri
 ): vscode.Disposable {
 	return vscode.commands.registerCommand(
 		"add-rules.addToLLM",
@@ -22,10 +23,10 @@ export function elsRegisterAddToLLMCommand(
 				return;
 			}
 
-			const registry = await elsLoadRegistry();
+			const registry = await elsLoadRegistry(globalStorageUri);
 			if (registry.length === 0) {
 				vscode.window.showWarningMessage(
-					"No hay LLMs/apps configuradas. Edita .vscode/llms.json o usa 'Add new LLM'."
+					"No hay LLMs/apps configuradas. Usa 'Add new LLM'."
 				);
 				return;
 			}

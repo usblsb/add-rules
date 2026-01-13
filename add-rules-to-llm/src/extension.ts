@@ -9,6 +9,7 @@ import { elsRegisterLLMAdminCommands } from "./commands/admin/llmManage";
 import { elsRegisterRuleAdminCommands } from "./commands/admin/rulesManage";
 import { elsRegisterSyncCommands } from "./commands/admin/sync";
 import { elsRegisterGenerateWorkspaceLLMs } from "./commands/admin/generateWorkspaceLLMs";
+import { jl_ensureGlobalRulesDirectory } from "./rules/rulesRegistry";
 
 export async function activate(
 	context: vscode.ExtensionContext
@@ -19,42 +20,58 @@ export async function activate(
 		return;
 	}
 
-	// Crear/validar carpeta `reglas_llm` en el root del primer workspace
+	// Folder `reglas_llm` en el root del primer workspace
 	const rulesFolderUri = vscode.Uri.joinPath(
 		workspaceFolders[0].uri,
 		"reglas_llm"
 	);
-	let createdOrExists = false;
+
+	// Crear carpeta reglas_llm si no existe
 	try {
-		createdOrExists = await ensureRulesFolder(rulesFolderUri);
-	} catch (error) {
-		console.error("[Add Rules to LLM] Error creando carpeta reglas_llm", error);
-		vscode.window.showErrorMessage(
-			"No se pudo crear/validar la carpeta reglas_llm. Revisa permisos."
-		);
-		return;
+		await vscode.workspace.fs.stat(rulesFolderUri);
+	} catch {
+		// No existe, crearla con README explicativo
+		try {
+			await vscode.workspace.fs.createDirectory(rulesFolderUri);
+			const readmeUri = vscode.Uri.joinPath(rulesFolderUri, "README.md");
+			const readmeContent = `# Reglas del Proyecto
+
+Coloca aquí tus reglas específicas para este proyecto.
+
+## Uso
+
+1. Crea archivos \`.md\`, \`.json\` o \`.txt\` con tus reglas
+2. Click derecho sobre el archivo → **Add Rules: Aplicar a LLM**
+3. Selecciona el LLM destino (Cursor, Roo, Cline, etc.)
+
+## Notas
+
+- Las reglas de esta carpeta solo aplican a este proyecto
+- Para reglas que persistan entre proyectos, usa **Reglas Globales**
+`;
+			await vscode.workspace.fs.writeFile(readmeUri, Buffer.from(readmeContent, "utf8"));
+		} catch (error) {
+			console.error("[Add Rules to LLM] Error creando carpeta reglas_llm", error);
+		}
 	}
 
-	// Si la carpeta está vacía, copiar reglas por defecto desde el paquete
+	// Asegurar archivo llms.json en el global storage de la extensión
 	try {
-		await elsCopyDefaultRulesIfEmpty(context, rulesFolderUri);
+		await elsEnsureGlobalLLMsJson(context);
 	} catch (error) {
-		console.error(
-			"[Add Rules to LLM] Error copiando reglas por defecto",
-			error
-		);
-		// No bloquear la activación si falla copiar ejemplos
+		console.error("[Add Rules to LLM] Error creando llms.json global", error);
 	}
 
-	// Crear archivo .vscode/llms.json del proyecto si no existe
+	// Asegurar directorio de reglas globales
 	try {
-		await elsEnsureWorkspaceLLMsJson(context, workspaceFolders[0].uri);
+		await jl_ensureGlobalRulesDirectory(context);
 	} catch (error) {
-		console.error("[Add Rules to LLM] Error creando .vscode/llms.json", error);
+		console.error("[Add Rules to LLM] Error creando directorio de reglas globales", error);
 	}
 
-	// Registrar TreeView
-	const provider = elsRulesProvider(rulesFolderUri);
+	// Registrar TreeView con ambas fuentes de reglas
+	const globalRulesUri = vscode.Uri.joinPath(context.globalStorageUri, "rules");
+	const provider = elsRulesProvider(globalRulesUri, rulesFolderUri);
 	const treeView = vscode.window.createTreeView<ElsRuleItem>(
 		"add-rules-reglasLLMView",
 		{ treeDataProvider: provider, showCollapseAll: true }
@@ -62,24 +79,39 @@ export async function activate(
 	context.subscriptions.push(treeView);
 
 	treeView.onDidChangeSelection((e) => {
-		const uris = e.selection.map((i) => i.resourceUri);
+		const uris = e.selection
+			.map((i) => i.resourceUri)
+			.filter((uri): uri is vscode.Uri => uri !== undefined);
 		(provider as ElsRulesProviderApi).setSelection(uris);
 	});
 
-	// Watcher para refrescar la vista
-	const watcher = vscode.workspace.createFileSystemWatcher(
+	// Watcher para reglas del workspace
+	const workspaceWatcher = vscode.workspace.createFileSystemWatcher(
 		new vscode.RelativePattern(rulesFolderUri, "**/*")
 	);
-	watcher.onDidCreate(() => provider.refresh());
-	watcher.onDidDelete(() => provider.refresh());
-	watcher.onDidChange(() => provider.refresh());
-	context.subscriptions.push(watcher);
+	workspaceWatcher.onDidCreate(() => provider.refresh());
+	workspaceWatcher.onDidDelete(() => provider.refresh());
+	workspaceWatcher.onDidChange(() => provider.refresh());
+	context.subscriptions.push(workspaceWatcher);
 
-	// Registrar comando principal
-	context.subscriptions.push(elsRegisterAddToLLMCommand(provider));
-	context.subscriptions.push(...elsRegisterLLMAdminCommands());
-	context.subscriptions.push(...elsRegisterRuleAdminCommands(rulesFolderUri));
-	context.subscriptions.push(...elsRegisterSyncCommands());
+	// Watcher para reglas globales
+	const globalWatcher = vscode.workspace.createFileSystemWatcher(
+		new vscode.RelativePattern(globalRulesUri, "**/*")
+	);
+	globalWatcher.onDidCreate(() => provider.refresh());
+	globalWatcher.onDidDelete(() => provider.refresh());
+	globalWatcher.onDidChange(() => provider.refresh());
+	context.subscriptions.push(globalWatcher);
+
+	// Registrar comandos pasando globalStorageUri
+	context.subscriptions.push(
+		elsRegisterAddToLLMCommand(provider, context.globalStorageUri)
+	);
+	context.subscriptions.push(
+		...elsRegisterLLMAdminCommands(context.globalStorageUri)
+	);
+	context.subscriptions.push(...elsRegisterRuleAdminCommands(rulesFolderUri, context.globalStorageUri));
+	context.subscriptions.push(...elsRegisterSyncCommands(context.globalStorageUri));
 	context.subscriptions.push(elsRegisterGenerateWorkspaceLLMs());
 }
 
@@ -87,21 +119,19 @@ export function deactivate(): void {
 	/* noop */
 }
 
-// Nota: ya no sincronizamos con Settings; la verdad está en .vscode/llms.json
+// Nota: ya no sincronizamos con Settings; la verdad está en globalStorageUri/llms.json
 
-async function elsEnsureWorkspaceLLMsJson(
-	context: vscode.ExtensionContext,
-	wsUri: vscode.Uri
+async function elsEnsureGlobalLLMsJson(
+	context: vscode.ExtensionContext
 ): Promise<void> {
-	const vscodeDir = vscode.Uri.joinPath(wsUri, ".vscode");
-	const target = vscode.Uri.joinPath(vscodeDir, "llms.json");
+	const target = vscode.Uri.joinPath(context.globalStorageUri, "llms.json");
 	try {
 		await vscode.workspace.fs.stat(target);
 		return; // ya existe
-	} catch {}
+	} catch { }
 	try {
-		await vscode.workspace.fs.createDirectory(vscodeDir);
-	} catch {}
+		await vscode.workspace.fs.createDirectory(context.globalStorageUri);
+	} catch { }
 	const defaults = vscode.Uri.joinPath(
 		context.extensionUri,
 		"data",
@@ -172,62 +202,12 @@ async function elsEnsureWorkspaceLLMsJson(
 	}
 }
 
-async function ensureRulesFolder(rulesFolderUri: vscode.Uri): Promise<boolean> {
-	try {
-		await vscode.workspace.fs.stat(rulesFolderUri);
-		return true; // existe
-	} catch {
-		await vscode.workspace.fs.createDirectory(rulesFolderUri);
-		return true; // creada
-	}
-}
-
-async function elsCopyDefaultRulesIfEmpty(
-	context: vscode.ExtensionContext,
-	rulesFolderUri: vscode.Uri
-): Promise<void> {
-	const entries = await vscode.workspace.fs.readDirectory(rulesFolderUri);
-	const hasFiles = entries.some(([_, t]) => t === vscode.FileType.File);
-	if (hasFiles) {
-		return;
-	}
-
-	const defaultsDir = vscode.Uri.joinPath(
-		context.extensionUri,
-		"data",
-		"default-rules"
-	);
-	let defaultEntries: [string, vscode.FileType][] = [];
-	try {
-		defaultEntries = await vscode.workspace.fs.readDirectory(defaultsDir);
-	} catch {
-		return; // no hay reglas por defecto empaquetadas
-	}
-
-	for (const [name, type] of defaultEntries) {
-		if (type !== vscode.FileType.File) {
-			continue;
-		}
-		const src = vscode.Uri.joinPath(defaultsDir, name);
-		const dest = vscode.Uri.joinPath(rulesFolderUri, name);
-		try {
-			const data = await vscode.workspace.fs.readFile(src);
-			await vscode.workspace.fs.writeFile(dest, data);
-		} catch (error) {
-			console.warn(
-				`[Add Rules to LLM] No se pudo copiar regla por defecto ${name}`,
-				error
-			);
-		}
-	}
-}
-
 function currentPlatform(): "macos" | "windows" | "linux" {
 	return process.platform === "darwin"
 		? "macos"
 		: process.platform === "win32"
-		? "windows"
-		: "linux";
+			? "windows"
+			: "linux";
 }
 
 function mapAllOS(pathStr: string): {

@@ -16,11 +16,15 @@ export interface ElsRegistryEntry {
 	conflicts?: string[];
 }
 
-export async function elsLoadRegistry(): Promise<ElsRegistryEntry[]> {
-  const fileEntries = await readWorkspaceLLMsFile();
-  if (fileEntries.length > 0) { return fileEntries; }
-  // Fallback mínimo: sin entradas
-  return [];
+export async function elsLoadRegistry(
+	globalStorageUri: vscode.Uri
+): Promise<ElsRegistryEntry[]> {
+	const fileEntries = await readGlobalLLMsFile(globalStorageUri);
+	if (fileEntries.length > 0) {
+		return fileEntries;
+	}
+	// Fallback mínimo: sin entradas
+	return [];
 }
 
 export function elsResolveDestinationsForOS(
@@ -79,16 +83,16 @@ export function elsDefaultDestination(id?: string, name?: string): string {
 	return "~/rules/";
 }
 
-async function readWorkspaceLLMsFile(): Promise<ElsRegistryEntry[]> {
-  try {
-    const ws = vscode.workspace.workspaceFolders?.[0];
-    if (!ws) { return []; }
-    const file = vscode.Uri.joinPath(ws.uri, ".vscode", "llms.json");
-    const data = await vscode.workspace.fs.readFile(file);
-    const json = JSON.parse(Buffer.from(data).toString("utf8"));
-    const list = Array.isArray(json?.llms) ? json.llms : [];
-    return list.filter(elsIsValidEntry) as ElsRegistryEntry[];
-  } catch {
-    return [];
-  }
+async function readGlobalLLMsFile(
+	globalStorageUri: vscode.Uri
+): Promise<ElsRegistryEntry[]> {
+	try {
+		const file = vscode.Uri.joinPath(globalStorageUri, "llms.json");
+		const data = await vscode.workspace.fs.readFile(file);
+		const json = JSON.parse(Buffer.from(data).toString("utf8"));
+		const list = Array.isArray(json?.llms) ? json.llms : [];
+		return list.filter(elsIsValidEntry) as ElsRegistryEntry[];
+	} catch {
+		return [];
+	}
 }

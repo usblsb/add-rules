@@ -1,123 +1,235 @@
 ![Icono](add-rules-to-llm/images/icon.png)
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-[![Publisher](https://img.shields.io/badge/publisher-your--publisher-blue)](https://github.com/your-publisher)
+[![Publisher](https://img.shields.io/badge/publisher-usblsb-blue)](https://github.com/usblsb)
+![Version](https://img.shields.io/badge/version-3.1.0-green)
 
 # Add Rules to LLM
 
-Extensión para VS Code/Cursor/etc... que organiza tus archivos de reglas en `reglas_llm/` y los aplica a múltiples LLMs/apps (VS Code, Cursor, Roo, Trae, KiloCode, Cline…), mediante métodos `copy`, `merge` o `append`.
+**Extensión para gestionar y aplicar reglas de contexto a diferentes LLMs e IAs** (Cursor, Roo Code, Cline, Trae, KiloCode, etc.).
 
-## ✨ Características Principales
+---
 
-- Crea/valida `reglas_llm/` al activar (si está vacía, añade reglas de ejemplo).
-- Vista lateral dedicada con un TreeView y refresco automático.
-- Aplicación de reglas a destinos (LLMs/apps) con `copy | merge | append`.
-- Editor integrado para “Add new Rule” (textarea) sin diálogos.
-- Alta/Baja de LLMs desde la paleta de comandos.
-- Sincronización JSON ⇄ Settings (`llms.json` ↔ `add-rules.llms`).
-- Expansión de rutas: `~`, variables de entorno y destinos por defecto por LLM.
+## ❓ ¿Para Qué Sirve?
+
+Sirve para guardar reglas de LLM o asistentes de AI dentro de la extension y
+luego usarla en cualquier LLM.
+
+Cuando trabajas con asistentes de IA como Cursor, Roo Code o Cline, cada uno lee sus reglas de comportamiento de ubicaciones diferentes (`.cursor/rules/`, `.roo/`, etc.). 
+
+**El problema**: Si tienes reglas de estilo de código, convenciones o instrucciones que quieres aplicar a varios LLMs, tienes que copiar manualmente cada fichero a cada ubicación.
+
+**La solución**: Esta extensión te permite:
+
+1. **Centralizar tus reglas** en un solo lugar
+2. **Aplicarlas con un click** a cualquier LLM soportado
+3. **Mantener reglas globales** que persisten entre proyectos
+4. **Gestionar reglas locales** específicas por proyecto
+
+---
+
+## 🎯 Casos de Uso
+
+| Situación | Cómo ayuda la extensión |
+|-----------|------------------------|
+| Tienes un estilo de código definido | Crea una regla y aplícala a Cursor, Roo, etc. |
+| Cambias entre proyectos frecuentemente | Las reglas globales están siempre disponibles |
+| Usas varios LLMs/IAs | Aplica la misma regla a todos con un click |
+| Quieres reglas específicas por proyecto | Usa la carpeta `reglas_llm/` local |
+
+---
 
 ## 🚀 Instalación
 
-1. Genera/descarga el `.vsix` y abre el gestor de extensiones.
-2. Menú “…” → Install from VSIX… → selecciona el archivo.
-3. Recarga la ventana si se solicita.
+1. Descarga `add-rules-to-llm-3.1.0.vsix` de la carpeta `release/`
+2. En VSCode: Extensions → `...` → **Install from VSIX...**
+3. Selecciona el archivo descargado
+4. Recarga la ventana
 
-Ubicación del instalador en este repo: `release/` (ahí encontrarás el `.vsix` listo para instalar).
+---
 
-## 🧩 Menú de Comandos (numerado)
+## 📁 Estructura de Archivos
 
-![Add Rules Menu](add-rules-to-llm/media/add_rules_menu_help.png)
+### Al Abrir un Proyecto Nuevo
 
-1. Add Rules: Remove LLM
-   - Elimina un destino registrado en `add-rules.llms` (Settings de usuario).
-2. Add Rules: Add new LLM
-   - Asistente para crear un nuevo destino: ID, nombre, método y ruta. Si dejas vacío el destino, usará la raíz del workspace. El placeholder sugiere una ruta según el tipo (Cursor, Roo, etc.).
-   - Métodos de instalación (menú descriptivo):
-     - COPY: Copia el archivo tal cual al destino.
-     - MERGE: Fusiona contenido si es JSON (si no es JSON o falla, cae a append).
-     - APPEND: Añade el contenido al final del archivo.
-3. Add Rules: Add new Rule
-   - Editor integrado (textarea) para escribir o pegar una regla. Guarda directamente en `reglas_llm/<nombre>` sin diálogos extra.
-4. Add Rules: Add to LLM
-   - Aplica las reglas seleccionadas al/los destinos elegidos. Respeta el `install.method` de cada destino.
-5. Add Rules: Remove Rule
-   - Lista las reglas de `reglas_llm` y elimina la elegida.
-6. Add Rules: Sync JSON to Settings
-   - Lee `llms.json` del workspace y lo sincroniza a Settings (`add-rules.llms`).
-7. Add Rules: Sync Settings to JSON
-   - Vuelca `add-rules.llms` de Settings a `llms.json` en el workspace.
+La extensión crea automáticamente:
 
-## ⚙️ Configuración
-
-Ejemplo mínimo (macOS):
-
-```json
-{
-	"add-rules.llms": [
-		{
-			"id": "cursor",
-			"name": "Cursor",
-			"kind": "vscode-clone",
-			"platforms": ["macos"],
-			"destinations": {
-				"macos": "${workspaceFolder}/.cursor/rules/",
-				"windows": "${workspaceFolder}/.cursor/rules/",
-				"linux": "${workspaceFolder}/.cursor/rules/"
-			},
-			"install": {
-				"method": "copy"
-			}
-		}
-	],
-	"add-rules.dryRunDefault": false
-}
+```
+tu-proyecto/
+├── reglas_llm/           ← Carpeta para reglas locales (creada automáticamente)
+│   └── README.md         ← Instrucciones de uso
+└── ...
 ```
 
-Notas:
+### Almacenamiento Global
 
-- Si `add-rules.dryRunDefault` es `true`, las operaciones no escriben (simulación).
-- Si no defines `destinations` para tu OS, se usará una ruta por defecto heurística.
+Las reglas globales (que persisten entre proyectos) se guardan en:
 
-## Métodos de instalación
+```
+~/Library/Application Support/Code/User/globalStorage/usblsb.add-rules-to-llm/
+├── rules/                ← Tus reglas globales
+│   ├── codestyle.md
+│   ├── security.md
+│   └── ...
+└── llms.json             ← Configuración de LLMs
+```
 
-- copy: copia los ficheros tal cual en el destino (sobrescribe si existe).
-- merge: si el archivo es JSON, fusiona; si no, realiza append único por líneas.
-- append: anexa el contenido al final del archivo destino evitando duplicados por línea.
+> **Nota**: En Windows y Linux la ruta varía según el sistema operativo.
 
-## 🧭 Destinos por defecto (heurística)
+---
 
-- Roo Code → `~/.roo/`
-- Cline → `~/`
-- Cursor → `~/.cursor/rules/`
-- Trae → `~/.trae/rules`
-- VS Code → `~/`
-- KiloCode → `~/.kilocode/rules/`
-- Default → `~/rules/`
+## 🖱️ Cómo Usar la Extensión
+
+### Panel Lateral "Add Rules"
+
+Al instalar la extensión aparece un nuevo panel en la barra lateral con dos secciones:
+
+- 📁 **Reglas Globales** - Disponibles en todos los proyectos
+- 📁 **Reglas del Proyecto** - Solo para el proyecto actual
+
+### Menús Contextuales (Click Derecho)
+
+#### En el Explorer
+
+Click derecho en cualquier archivo muestra tres submenús:
+
+| Submenú | Opciones Disponibles |
+|---------|---------------------|
+| 📁 **Add Rules: Reglas** | Nueva Regla Global, Nueva Regla Proyecto, Editar, Eliminar, Importar |
+| 🤖 **Add Rules: LLMs** | Añadir LLM, Eliminar LLM, Aplicar a LLM |
+| ⚙️ **Add Rules: Sincronización** | Generar, Recargar, Exportar llms.json |
+
+#### En el Panel Add Rules
+
+Click derecho sobre una regla:
+
+| Opción | Acción |
+|--------|--------|
+| **Aplicar a LLM** | Copia la regla al destino del LLM seleccionado |
+| **Editar** | Abre la regla en el editor |
+| **Eliminar** | Borra la regla |
+
+---
+
+## 📝 Flujo de Trabajo Típico
+
+### 1. Crear una Regla Global
+
+```
+Click derecho en Explorer
+→ 📁 Add Rules: Reglas
+→ Nueva Regla Global
+→ Introduce nombre (ej: "convenciones.md")
+→ Escribe el contenido de la regla
+→ Guardar
+```
+
+### 2. Aplicar Regla a un LLM
+
+```
+Panel "Add Rules" (barra lateral)
+→ Click derecho en la regla
+→ Aplicar a LLM
+→ Selecciona destinos (Cursor, Roo, etc.)
+→ Confirmar
+```
+
+La regla se copia automáticamente a la ubicación correcta de cada LLM.
+
+### 3. Importar Reglas Existentes
+
+Si ya tienes archivos de reglas:
+
+```
+Click derecho en Explorer
+→ 📁 Add Rules: Reglas
+→ Importar Regla
+→ Selecciona archivos
+→ Elige destino (Global o Proyecto)
+```
+
+---
+
+## 🤖 LLMs Soportados
+
+La extensión soporta estos destinos por defecto:
+
+| LLM | Ubicación de Reglas |
+|-----|---------------------|
+| **Cursor** | `${workspaceFolder}/.cursor/rules/` |
+| **Roo Code** | `${workspaceFolder}/.roo/` |
+| **Trae** | `${workspaceFolder}/.trae/rules/` |
+| **KiloCode** | `${workspaceFolder}/.kilocode/rules/` |
+| **Cline** | `${workspaceFolder}/` |
+| **VS Code** | `${workspaceFolder}/` |
+
+### Añadir un LLM Personalizado
+
+```
+Click derecho → 🤖 Add Rules: LLMs → Añadir LLM
+→ ID del LLM: ID único (ej: "mi-ia")
+→ Nombre visible: Nombre del LLM o AI
+→ Método de instalación (copy/merge/append)
+→ Ruta destino: Dirección de la carpeta donde guarda el LLM las reglas
+```
+
+---
+
+## ⚙️ Métodos de Instalación
+
+| Método | Comportamiento |
+|--------|----------------|
+| `copy` | Copia el archivo completo (sobrescribe si existe) |
+| `merge` | Fusiona contenido JSON; si no es JSON, hace append |
+| `append` | Añade al final del archivo evitando duplicados |
+
+---
+
+## 📚 Ejemplo Práctico
+
+### Escenario
+
+Quieres que Cursor y Roo Code sigan las mismas convenciones de código.
+
+### Pasos
+
+1. **Crear la regla**:
+   - Click derecho → Nueva Regla Global → `convenciones.md`
+   - Escribe tus convenciones (reglas) de código
+   - Guardar
+
+2. **Aplicar a Cursor**:
+   - Panel Add Rules → Click derecho en `convenciones.md`
+   - Aplicar a LLM → Selecciona "Cursor" → Confirmar
+   - La regla se copia a `.cursor/rules/convenciones.md`
+
+3. **Aplicar a Roo Code**:
+   - Mismo proceso, seleccionando "Roo Code"
+   - La regla se copia a `.roo/convenciones.md`
+
+4. **Resultado**: Ambos LLMs ahora siguen las mismas convenciones.
+
+---
 
 ## 👤 Autor
 
-- **Juan Luis Martel Revuelta** - [@usblsb](https://github.com/usblsb) · Web: https://usblsb.com
+**Juan Luis Martel Revuelta** - [@usblsb](https://github.com/usblsb) · Web: https://usblsb.com
 
 ## 📄 Licencia
 
-Este proyecto está bajo la Licencia MIT. Consulta el archivo `LICENSE.md` para más detalles.
+MIT License - Ver `LICENSE.md` para más detalles.
 
-- Implementación y colaboración asistida por IA siguiendo las especificaciones del proyecto.
+---
 
-## 🛠️ Developer
+## 🛠️ Desarrollo
 
-- Directorio para añadir reglas por defecto de LLM: `data/default-rules/`.
-  - Coloca ahí tus ficheros de reglas (`.md`, `.json`, etc.).
-  - En un workspace nuevo, si `reglas_llm/` está vacío, estas reglas se copian automáticamente.
-- Crear paquete VSIX:
-  - Requisitos: tener `vsce` instalado si ejecutas el comando directamente (ya existe script).
-  - Comandos desde este directorio:
+### Compilar y Empaquetar
 
 ```bash
+cd add-rules-to-llm
 npm install
 npm run compile
 npm run package
 ```
 
-El archivo resultante `add-rules-to-llm-<version>.vsix` se genera en este mismo directorio.
+El archivo `.vsix` se genera en el directorio actual.

@@ -18,3 +18,7 @@ add-rules-to-llm/node_modules
 add-rules-to-llm/out
 release
 *.vsix
+reglas_llm
+PROMPT_EXAMPLE.md
+task.md
+PROMPT.md

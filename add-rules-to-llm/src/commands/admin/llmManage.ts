@@ -6,7 +6,9 @@ import {
 	elsDefaultDestination,
 } from "../../llms/registry";
 
-export function elsRegisterLLMAdminCommands(): vscode.Disposable[] {
+export function elsRegisterLLMAdminCommands(
+	globalStorageUri: vscode.Uri
+): vscode.Disposable[] {
 	const add = vscode.commands.registerCommand("add-rules.addLLM", async () => {
 		const id = await vscode.window.showInputBox({
 			prompt: "ID del LLM",
@@ -53,14 +55,14 @@ export function elsRegisterLLMAdminCommands(): vscode.Disposable[] {
 			destinations: { [platform]: dest },
 			install: { method: method as any },
 		};
-		await upsertEntry(entry);
+		await upsertEntry(entry, globalStorageUri);
 		vscode.window.showInformationMessage(`LLM añadido: ${name}`);
 	});
 
 	const remove = vscode.commands.registerCommand(
 		"add-rules.removeLLM",
 		async () => {
-			const list = await elsLoadRegistry();
+			const list = await elsLoadRegistry(globalStorageUri);
 			if (list.length === 0) {
 				vscode.window.showInformationMessage("No hay LLMs configurados.");
 				return;
@@ -72,7 +74,7 @@ export function elsRegisterLLMAdminCommands(): vscode.Disposable[] {
 			if (!pick) {
 				return;
 			}
-			await removeEntry(pick.description!);
+			await removeEntry(pick.description!, globalStorageUri);
 			vscode.window.showInformationMessage(`LLM eliminado: ${pick.label}`);
 		}
 	);
@@ -119,32 +121,34 @@ function normalizeDestinationForWorkspace(
 	return `${workspaceFolderVar}/${withSlash}`.replace(/\\/g, "/");
 }
 
-async function upsertEntry(entry: ElsRegistryEntry): Promise<void> {
-	const list = await readWorkspaceLLMs();
+async function upsertEntry(
+	entry: ElsRegistryEntry,
+	globalStorageUri: vscode.Uri
+): Promise<void> {
+	const list = await readGlobalLLMs(globalStorageUri);
 	const filtered = list.filter((e) => e.id !== entry.id);
 	filtered.push(entry);
-	await writeWorkspaceLLMs(filtered);
+	await writeGlobalLLMs(filtered, globalStorageUri);
 }
 
-async function removeEntry(id: string): Promise<void> {
-	const list = await readWorkspaceLLMs();
+async function removeEntry(
+	id: string,
+	globalStorageUri: vscode.Uri
+): Promise<void> {
+	const list = await readGlobalLLMs(globalStorageUri);
 	const filtered = list.filter((e) => e.id !== id);
-	await writeWorkspaceLLMs(filtered);
+	await writeGlobalLLMs(filtered, globalStorageUri);
 }
 
-async function readWorkspaceLLMs(): Promise<ElsRegistryEntry[]> {
+async function readGlobalLLMs(
+	globalStorageUri: vscode.Uri
+): Promise<ElsRegistryEntry[]> {
 	try {
-		const ws = vscode.workspace.workspaceFolders?.[0];
-		if (!ws) {
-			return [];
-		}
-		const file = vscode.Uri.joinPath(ws.uri, ".vscode", "llms.json");
+		const file = vscode.Uri.joinPath(globalStorageUri, "llms.json");
 		try {
 			await vscode.workspace.fs.stat(file);
 		} catch {
-			await vscode.workspace.fs.createDirectory(
-				vscode.Uri.joinPath(ws.uri, ".vscode")
-			);
+			await vscode.workspace.fs.createDirectory(globalStorageUri);
 			await vscode.workspace.fs.writeFile(
 				file,
 				Buffer.from(JSON.stringify({ llms: [] }, null, 2))
@@ -159,12 +163,11 @@ async function readWorkspaceLLMs(): Promise<ElsRegistryEntry[]> {
 	}
 }
 
-async function writeWorkspaceLLMs(list: ElsRegistryEntry[]): Promise<void> {
-	const ws = vscode.workspace.workspaceFolders?.[0];
-	if (!ws) {
-		return;
-	}
-	const file = vscode.Uri.joinPath(ws.uri, ".vscode", "llms.json");
+async function writeGlobalLLMs(
+	list: ElsRegistryEntry[],
+	globalStorageUri: vscode.Uri
+): Promise<void> {
+	const file = vscode.Uri.joinPath(globalStorageUri, "llms.json");
 	await vscode.workspace.fs.writeFile(
 		file,
 		Buffer.from(JSON.stringify({ llms: list }, null, 2))
